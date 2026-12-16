@@ -8,7 +8,7 @@
 | R-002 | status의 파일 목록, diff의 변경 내용 | [Git 리더](../gitscribe/git_client.py) · 인덱스와 작업 폴더 통합 테스트 | 로컬 확인 |
 | R-003 | 변경 없음 안내와 종료 | [CLI](../gitscribe/cli.py) · 호출 0회 단언 | 로컬 확인 |
 | R-004 | 환경변수 기반 키 관리 | [환경변수 예시](../.env.example) · [마스킹](../gitscribe/sanitizer.py) · 실제 전송 본문 검사 | 로컬 확인 |
-| R-005 | 실제 AI API로 두 초안 생성 | [API 클라이언트](../gitscribe/ai_client.py) · [실연동 명령](../examples/demo.py) | 실제 키 검증 대기 |
+| R-005 | 실제 AI API로 두 초안 생성 | [API 클라이언트](../gitscribe/ai_client.py) · [실연동 기록](../examples/live-transcript.txt) | 코디세이 API에서 두 명령 확인 |
 | R-006 | 인증·네트워크 오류 안내 | [HTTP 오류 처리](../gitscribe/ai_client.py) · 401·403·429·503·타임아웃 테스트 | 로컬 확인 |
 | R-007 | 모델·온도·생성 한도 옵션 | [CLI](../gitscribe/cli.py) · [호환 처리](../gitscribe/ai_client.py) | 로컬 확인 |
 | R-008 | 커밋 제목과 변경 요약 출력 | [커밋 실행 출력](../examples/transcript.txt) · 본문 불릿 경계 테스트 | 로컬 확인 |

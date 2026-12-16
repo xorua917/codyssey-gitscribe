@@ -4,7 +4,7 @@
 
 이전 미션인 공방 예약 장부에서 Q06 잔여 좌석 도표의 값을 SQL 실행 결과와 대조하는 방법을 README에 추가했습니다. 별도 로컬 브랜치 `docs/reproduce-seat-availability`에서 준비했습니다. 기준은 공개 `main`의 `876ce0b`입니다. [기준 저장소](https://github.com/xorua917/codyssey-workshop-bookings/tree/876ce0b) · [README 변경 패치](../examples/workshop-bookings.patch)
 
-`python -X utf8 run_lab.py queries`에서 `201|2|3|3`, `211|0|0|8`, `212|0|0|12`를 확인했습니다. 공방 저장소의 기존 테스트 12개가 통과했습니다. 검토용 문안에는 실측값과 검사 절차를 적었습니다. 실제 코디세이 API를 사용한 커밋·PR 초안과 공개 PR 링크는 키를 준비한 뒤 확인할 항목입니다. [검토용 문안](../examples/workshop-pr-outline.md)
+`python -X utf8 run_lab.py queries`에서 `201|2|3|3`, `211|0|0|8`, `212|0|0|12`를 확인했습니다. 공방 저장소의 기존 테스트 12개가 통과했습니다. 검토용 문안에는 실측값과 검사 절차를 적었습니다. 이 브랜치에서 실제 AI 초안을 만들고 공개 PR 링크와 최종 문안 비교를 기록하는 단계가 남았습니다. [검토용 문안](../examples/workshop-pr-outline.md)
 
 ## 컨벤션 비교
 

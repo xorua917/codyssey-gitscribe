@@ -1,0 +1,41 @@
+GITSCRIBE · 코디세이 API와 합성 Git 변경
+
+$ python main.py commit
+[INFO] Git 변경 1개 · 전송 후보 1개 · diff 16줄
+[INFO] 파일 report.py
+[INFO] 모델 gpt-5.4-mini · 안전 모드 ON · diff 345바이트
+[INFO] 코디세이 AI API에 변경 내용을 요청합니다.
+[INFO] API 응답 사용량 444토큰
+[DONE] 초안을 생성했습니다. 내용을 검토한 뒤 사용하세요.
+[INFO] API 호출 1회
+── Commit Message ──
+report.py 용량과 안내 정보 갱신
+
+- `report.py`의 `capacity` 값을 6에서 8로 변경했습니다.
+- `label`을 추가하고 `email`, `contact` 안내 문자열을 넣었습니다. 변경 의도는 author가 확인해야 합니다.
+종료 코드 0
+
+$ python main.py pr
+[INFO] Git 변경 1개 · 전송 후보 1개 · diff 16줄
+[INFO] 파일 report.py
+[INFO] 모델 gpt-5.4-mini · 안전 모드 ON · diff 345바이트
+[INFO] 코디세이 AI API에 변경 내용을 요청합니다.
+[INFO] API 응답 사용량 550토큰
+[DONE] 초안을 생성했습니다. 내용을 검토한 뒤 사용하세요.
+[INFO] API 호출 1회
+── PR Title ──
+report.py 용량 상수와 안내 문구 추가
+
+── PR Body ──
+## Why
+- report.py의 설정값이 변경되었고, 추가된 라벨/연락 정보가 의도된 값인지 확인이 필요합니다.
+
+## What
+- capacity 값을 6에서 8로 변경했습니다.
+- report.py에 label = '회차 안내'를 추가했습니다.
+- 이메일과 전화번호로 보이는 contact 관련 문자열을 추가했습니다.
+
+## How to Test
+- report.py를 열어 capacity, label, email, contact 값이 기대한 설정인지 확인하세요.
+- 관련 기능이 이 값을 읽는다면 실행해 보고, 표시 문구와 연결 정보가 올바르게 반영되는지 점검하세요.
+종료 코드 0

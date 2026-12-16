@@ -49,7 +49,16 @@
 
 ## 실행 결과
 
-합성 Git 저장소와 로컬 HTTP 응답으로 실행한 출력 중 초안 부분입니다. 실제 모델로 생성한 문구와 토큰 사용량은 코디세이 API를 호출해 확인합니다. [전체 터미널 기록](examples/transcript.txt)
+코디세이 API에서 `gpt-5.4-mini`로 합성 Git 변경을 처리했습니다. 두 명령은 각각 한 번의 요청으로 종료 코드 0을 반환했습니다. [코디세이 실연동 기록](examples/live-transcript.txt)
+
+| 명령 | API 호출 | 응답의 토큰 사용량 |
+| --- | ---: | ---: |
+| `commit` | 1회 | 444 |
+| `pr` | 1회 | 550 |
+
+### 오프라인 실행 예시
+
+아래는 합성 Git 저장소와 로컬 HTTP 응답으로 재현한 초안입니다. [로컬 테스트 터미널 기록](examples/transcript.txt)
 
 ```text
 ── Commit Message ──
@@ -116,7 +125,7 @@ python -X utf8 -m unittest discover -s tests -v
 python -X utf8 examples/demo.py
 ```
 
-테스트는 실제 Git 저장소와 로컬 HTTP 서버를 사용합니다. 코디세이 실연동은 키를 설정한 뒤 `python -X utf8 examples/demo.py --live`로 합성 변경에 대해 두 명령을 검증할 수 있습니다.
+자동 테스트는 실제 Git 저장소와 로컬 HTTP 서버를 사용합니다. 코디세이 실연동을 다시 확인하려면 키를 설정한 뒤 `python -X utf8 examples/demo.py --live`로 합성 변경에 대해 두 명령을 실행합니다.
 
 | 코드 | 담당 |
 | --- | --- |
