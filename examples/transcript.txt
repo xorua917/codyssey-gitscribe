@@ -1,0 +1,65 @@
+GITSCRIBE · 합성 Git 변경과 로컬 HTTP 응답
+실제 코디세이 API 호출 0회. 토큰 수는 테스트 응답의 usage 값입니다.
+
+$ python main.py commit
+[INFO] Git 변경 1개 · 전송 후보 1개 · diff 16줄
+[INFO] 파일 report.py
+[INFO] 모델 gpt-5.4-mini · 안전 모드 ON · diff 345바이트
+[INFO] 코디세이 AI API에 변경 내용을 요청합니다.
+[INFO] API 응답 사용량 87토큰
+[DONE] 초안을 생성했습니다. 내용을 검토한 뒤 사용하세요.
+[INFO] API 호출 1회
+── Commit Message ──
+회차 정원과 좌석 안내를 갱신
+
+- 정원을 6석에서 8석으로 변경
+- 좌석 안내 문구를 덧붙임
+종료 코드 0
+
+$ python main.py pr
+[INFO] Git 변경 1개 · 전송 후보 1개 · diff 16줄
+[INFO] 파일 report.py
+[INFO] 모델 gpt-5.4-mini · 안전 모드 ON · diff 345바이트
+[INFO] 코디세이 AI API에 변경 내용을 요청합니다.
+[INFO] API 응답 사용량 112토큰
+[DONE] 초안을 생성했습니다. 내용을 검토한 뒤 사용하세요.
+[INFO] API 호출 1회
+── PR Title ──
+회차 정원과 좌석 안내를 갱신
+
+── PR Body ──
+## Why
+- 변경된 운영 정원과 안내 문구를 반영합니다.
+
+## What
+- report.py에서 정원을 8석으로 올리고 좌석 확인 안내를 추가합니다.
+
+## How to Test
+- report.py에서 capacity = 8과 좌석 안내 문구를 확인합니다.
+종료 코드 0
+
+$ python main.py commit --convention team --raw
+[INFO] Git 변경 1개 · 전송 후보 1개 · diff 16줄
+[INFO] 파일 report.py
+[INFO] 모델 gpt-5.4-mini · 안전 모드 ON · diff 345바이트
+[INFO] 코디세이 AI API에 변경 내용을 요청합니다.
+[INFO] API 응답 사용량 87토큰
+[DONE] 초안을 생성했습니다. 내용을 검토한 뒤 사용하세요.
+[INFO] API 호출 1회
+chore: 회차 정원과 좌석 안내를 갱신
+
+- 정원을 6석에서 8석으로 변경
+- 좌석 안내 문구를 덧붙임
+종료 코드 0
+
+$ python main.py commit -safe-mode --dry-run
++email = '[REDACTED:email]'
++contact = '[REDACTED:phone]'
+[INFO] API 호출 0회
+
+$ python main.py commit --no-safe-mode --dry-run
++email = '[REDACTED:email]'
++contact = '010-5555-0199'
+[INFO] API 호출 0회
+
+로컬 HTTP 요청 3회
