@@ -1,0 +1,110 @@
+실행 위치 · fixture/ (임시 합성 Git 저장소의 루트)
+$ git rev-parse --show-prefix
+(빈 줄)
+$ git status --short
+(출력 없음)
+
+[변경 없음]
+$ python <GITSCRIBE>/main.py commit
+(표준 출력 없음)
+[INFO] 변경 사항이 없습니다.
+[INFO] API 호출 0회
+종료 코드 0
+
+$ git status --short
+MM report.py
+
+[변경은 있으나 키 미설정]
+$ python <GITSCRIBE>/main.py pr
+(표준 출력 없음)
+[INFO] Git 변경 1개 · 전송 후보 1개 · diff 14줄
+[INFO] 파일 report.py
+[INFO] 모델 gpt-5.4-mini · 안전 모드 ON · diff 287바이트
+[INFO] API 호출 0회
+[ERROR] AI_API_KEY 환경변수가 필요합니다. README의 키 설정 방법을 확인하세요.
+종료 코드 2
+
+[동일한 변경에서 보낸 옵션]
+루트에서 커밋 생성 · 모델 gpt-5.4-mini · temperature auto · max_tokens 900
+A · 낮은 온도 · 모델 gemini-3-flash · temperature 0.3 · max_tokens 1600
+B · 높은 온도 · 모델 gemini-3-flash · temperature 1.3 · max_tokens 1600
+C · 작은 생성 한도 · 모델 gemini-3-flash · temperature 0.3 · max_tokens 32
+공통 Git 입력 SHA-256 696093465e79f41933749d612e70c307841e094c199cc1ce0124d0dd421a3e25
+공통 PR 메시지 SHA-256 c69854bcc4b68d49dd38a757104121df0b857c591cecd65a1874f585bf54d5e8
+
+[루트에서 커밋 생성]
+$ python <GITSCRIBE>/main.py commit
+── Commit Message ──
+report.py 용량과 라벨 갱신
+
+- report.py의 `capacity` 값을 6에서 8로 수정했습니다.
+- `label = '회차 안내'`를 추가했습니다. 이 변경의 의도는 본문만으로는 확인이 어려우므로 작성자가 목적을 확인해야 합니다.
+[INFO] Git 변경 1개 · 전송 후보 1개 · diff 14줄
+[INFO] 파일 report.py
+[INFO] 모델 gpt-5.4-mini · 안전 모드 ON · diff 287바이트
+[INFO] 코디세이 AI API에 변경 내용을 요청합니다.
+[INFO] API 응답 사용량 426토큰
+[DONE] 초안을 생성했습니다. 내용을 검토한 뒤 사용하세요.
+[INFO] API 호출 1회
+종료 코드 0
+
+[A · 낮은 온도]
+$ python <GITSCRIBE>/main.py pr -model gemini-3-flash -temperature 0.3 -max-tokens 1600
+── PR Title ──
+리포트 수용량 변경 및 안내 라벨 추가
+
+── PR Body ──
+## Why
+- 리포트의 수용 범위를 확장하고 사용자에게 회차 정보를 제공하기 위한 라벨이 필요합니다. 작성자는 변경 사유를 확인해야 합니다.
+
+## What
+- `report.py` 파일 내 `capacity` 변수 값을 `6`에서 `8`로 수정했습니다.
+- `report.py` 파일에 `'회차 안내'` 값을 가진 `label` 변수를 추가했습니다.
+
+## How to Test
+- `report.py`를 실행하거나 임포트하여 `capacity` 값이 `8`인지 확인하십시오.
+- `label` 변수가 정의되어 있고 값이 `'회차 안내'`인지 확인하십시오.
+[INFO] Git 변경 1개 · 전송 후보 1개 · diff 14줄
+[INFO] 파일 report.py
+[INFO] 모델 gemini-3-flash · 안전 모드 ON · diff 287바이트
+[INFO] 코디세이 AI API에 변경 내용을 요청합니다.
+[INFO] API 응답 사용량 1,180토큰
+[DONE] 초안을 생성했습니다. 내용을 검토한 뒤 사용하세요.
+[INFO] API 호출 1회
+종료 코드 0
+
+[B · 높은 온도]
+$ python <GITSCRIBE>/main.py pr -model gemini-3-flash -temperature 1.3 -max-tokens 1600
+── PR Title ──
+report.py 내 capacity 상향 및 label 변수 추가
+
+── PR Body ──
+## Why
+- 시스템 또는 프로세스의 수용량을 조정하고 보고용 라벨을 추가하기 위함이나, capacity 수치를 8로 변경한 구체적인 배경은 작성자의 확인이 필요합니다.
+
+## What
+- report.py 파일의 `capacity` 변수 값을 6에서 8로 수정하였습니다.
+- 신규 변수 `label`을 추가하고 `'회차 안내'` 문자열을 할당하였습니다.
+
+## How to Test
+- report.py 파일을 실행하거나 임포트하여 `capacity` 변수가 8로 출력되는지 확인하십시오.
+- 변수 `label`이 정의되어 있고 그 값이 '회차 안내'와 일치하는지 점검하십시오.
+[INFO] Git 변경 1개 · 전송 후보 1개 · diff 14줄
+[INFO] 파일 report.py
+[INFO] 모델 gemini-3-flash · 안전 모드 ON · diff 287바이트
+[INFO] 코디세이 AI API에 변경 내용을 요청합니다.
+[INFO] API 응답 사용량 1,274토큰
+[DONE] 초안을 생성했습니다. 내용을 검토한 뒤 사용하세요.
+[INFO] API 호출 1회
+종료 코드 0
+
+[C · 작은 생성 한도]
+$ python <GITSCRIBE>/main.py pr -model gemini-3-flash -temperature 0.3 -max-tokens 32
+(표준 출력 없음)
+[INFO] Git 변경 1개 · 전송 후보 1개 · diff 14줄
+[INFO] 파일 report.py
+[INFO] 모델 gemini-3-flash · 안전 모드 ON · diff 287바이트
+[INFO] 코디세이 AI API에 변경 내용을 요청합니다.
+[INFO] API 호출 1회
+[ERROR] AI 답변이 토큰 한도에서 끊겼습니다. -max-tokens 값을 높여 다시 실행하세요.
+종료 코드 2

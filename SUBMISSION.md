@@ -9,3 +9,5 @@
 - 컨벤션 전후, 안전 모드 ON/OFF 비교와 이전 프로젝트의 로컬 변경을 정리했습니다. [보너스 근거](docs/bonus.md)
 
 코디세이 API에서 합성 Git 변경을 사용해 `commit`과 `pr`이 각각 한 번의 요청으로 성공하는 것을 확인했습니다. `python -X utf8 examples/demo.py --live`로 같은 검증을 실행할 수 있습니다. [실제 응답과 호출 기록](examples/live-transcript.txt)
+
+사전평가 보완 기록에는 Git 루트 확인부터 커밋·PR 초안까지의 실행, 같은 입력에서 `-temperature`와 `-max-tokens`를 각각 바꾼 결과, 키 누락과 토큰 한도의 종료 코드가 포함됩니다. [보완 실행 기록](examples/assessment-transcript.txt) · [재현 스크립트](examples/compare_options.py)
