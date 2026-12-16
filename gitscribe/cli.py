@@ -8,9 +8,10 @@ import sys
 from io import TextIOWrapper
 from pathlib import Path
 from collections.abc import Sequence
+from typing import TextIO
 
 from .ai_client import CodysseyClient, DEFAULT_MAX_TOKENS, DEFAULT_MODEL, encode_request, request_payload
-from .drafts import validate_draft
+from .drafts import Draft, validate_draft
 from .errors import GitscribeError
 from .git_client import GitReader
 from .prompts import CONVENTIONS, messages_for
@@ -18,6 +19,7 @@ from .sanitizer import Redactor
 
 
 MODEL_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_./:-]{0,99}")
+STATUS_COLORS = {"INFO": "36", "DONE": "32", "WARN": "33", "ERROR": "31"}
 
 
 class SafeParser(argparse.ArgumentParser):
@@ -85,8 +87,44 @@ def build_parser() -> argparse.ArgumentParser:
     return result
 
 
+def supports_color(stream: TextIO) -> bool:
+    if not stream.isatty() or os.environ.get("NO_COLOR") or os.environ.get("TERM") == "dumb":
+        return False
+    if os.name != "nt":
+        return True
+
+    from ctypes import byref, c_uint32, c_void_p, windll
+    from msvcrt import get_osfhandle
+
+    try:
+        handle = c_void_p(get_osfhandle(stream.fileno()))
+    except (OSError, ValueError):
+        return False
+    mode = c_uint32()
+    enable_virtual_terminal_processing = 0x0004
+    return bool(windll.kernel32.GetConsoleMode(handle, byref(mode))
+                and mode.value & enable_virtual_terminal_processing)
+
+
 def status(level: str, message: str) -> None:
-    print(f"[{level}] {message}", file=sys.stderr, flush=True)
+    tag = f"[{level}]"
+    if (color := STATUS_COLORS.get(level)) and supports_color(sys.stderr):
+        tag = f"\x1b[1;{color}m{tag}\x1b[0m"
+    print(f"{tag} {message}", file=sys.stderr, flush=True)
+
+
+def print_draft(draft: Draft, kind: str, *, raw: bool) -> None:
+    message = draft.render(kind, raw=raw)
+    if not raw and supports_color(sys.stdout):
+        heading, title, body = message.split("\n", 2) if "\n" in message.removeprefix(
+            message.partition("\n")[0] + "\n"
+        ) else (*message.split("\n", 1), "")
+        lines = [f"\x1b[1;36m{heading}\x1b[0m", f"\x1b[1m{title}\x1b[0m"]
+        if body:
+            lines.extend(f"\x1b[1;36m{line}\x1b[0m" if line.startswith(("── ", "## ")) else line
+                         for line in body.split("\n"))
+        message = "\n".join(lines)
+    print(message)
 
 
 def run(args: argparse.Namespace) -> int:
@@ -139,7 +177,7 @@ def run(args: argparse.Namespace) -> int:
             status("WARN", "제목을 허용 길이에 맞게 줄였습니다.")
         elif args.kind == "commit" and len(draft.title) > 50:
             status("INFO", "커밋 제목의 권장 길이는 50자입니다.")
-        print(draft.render(args.kind, raw=args.raw))
+        print_draft(draft, args.kind, raw=args.raw)
         status("DONE", "초안을 생성했습니다. 내용을 검토한 뒤 사용하세요.")
         return 0
     finally:

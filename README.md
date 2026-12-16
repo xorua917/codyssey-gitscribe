@@ -1,53 +1,71 @@
 # GITSCRIBE
 
-**내가 고친 코드 설명을 AI가 대신 써주는 도우미**
+**Git 변경으로 커밋 메시지와 Pull Request 초안을 만듭니다.**
 
-스테이징한 변경과 아직 스테이징하지 않은 변경을 읽고, 검토할 커밋 메시지와 PR 초안을 만듭니다. 전송 전에 민감한 값을 마스킹하며, `--dry-run`으로 모델에 전달할 내용을 로컬에서 확인할 수 있습니다.
+스테이징한 변경과 추적 중인 작업 폴더 변경을 함께 읽습니다. `--dry-run`으로 마스킹한 요청을 먼저 확인할 수 있습니다.
 
 **코디세이 3-3 · Python 3.10+ · Git · 표준 라이브러리**
 
 <!-- codyssey:toc:start -->
-[빠른 시작](#빠른-시작) · [실행과 옵션 비교](#실행-결과) · [설계](#설계와-출력-검증) · [오류 안내](#오류-안내) · [보너스 과제](#보너스-과제) · [검증](#검증)
+[미리보기](#터미널-미리보기) · [빠른 시작](#빠른-시작) · [실행과 옵션 비교](#실행-결과) · [설계](#설계와-출력-검증) · [오류 안내](#오류-안내) · [보너스 과제](#보너스-과제) · [검증](#검증)
 <!-- codyssey:toc:end -->
+
+## 터미널 미리보기
+
+<p><img src="assets/pr-preview.png" alt="PR 초안 출력. 제목 아래에 Why, What, How to Test가 순서대로 표시됩니다." width="548"></p>
+
+합성 Git 변경과 로컬 HTTP 응답으로 실행한 `pr`의 표준 출력입니다. [복사할 수 있는 전체 터미널 기록](examples/transcript.txt)
 
 ## 빠른 시작
 
-1. [Git](https://git-scm.com/)과 [Python 3.10 이상](https://www.python.org/downloads/)을 준비합니다. 별도 Python 패키지 설치 없이 소스에서 실행합니다.
+### 1. 키 없이 먼저 실행하기
 
-   ```sh
-   git clone https://github.com/xorua917/codyssey-gitscribe.git
-   cd codyssey-gitscribe
-   python main.py -help
-   python examples/demo.py
-   ```
+별도 Python 패키지 설치 없이 실행합니다. [Git](https://git-scm.com/) · [Python 3.10 이상](https://www.python.org/downloads/)
 
-2. 실제 생성에는 코디세이에서 발급한 키를 `AI_API_KEY` 환경변수에 설정합니다. 키 입력을 숨기는 아래 명령을 사용합니다.
+```sh
+git clone https://github.com/xorua917/codyssey-gitscribe.git
+cd codyssey-gitscribe
+python main.py -help
+python -X utf8 examples/demo.py
+```
 
-   **PowerShell 7**
+### 2. 실제 생성에 사용할 키 설정하기
 
-   ```powershell
-   $env:AI_API_KEY = Read-Host -MaskInput 'Codyssey API key'
-   ```
+현재 터미널의 `AI_API_KEY`에 코디세이에서 발급한 키를 설정합니다. 입력한 키는 화면에 표시되지 않습니다.
 
-   **Bash**
+**PowerShell 7**
 
-   ```bash
-   read -r -s -p 'Codyssey API key: ' AI_API_KEY
-   export AI_API_KEY
-   printf '\n'
-   ```
+```powershell
+$env:AI_API_KEY = Read-Host -MaskInput 'Codyssey API key'
+```
 
-3. 변경 내용을 읽을 **Git 프로젝트 루트**(`.git`이 있는 위치)로 이동합니다. `git rev-parse --show-prefix`의 출력이 빈 줄인지 확인합니다. 다른 프로젝트에서 사용하면 아래 `main.py` 자리에 GITSCRIBE의 전체 파일 경로를 지정합니다.
+**Bash**
 
-   ```sh
-   git rev-parse --show-prefix
-   git status --short
-   python main.py commit --dry-run
-   python main.py commit
-   python main.py pr --convention team
-   ```
+```bash
+read -r -s -p 'Codyssey API key: ' AI_API_KEY
+export AI_API_KEY
+printf '\n'
+```
+
+### 3. 변경을 확인하고 초안 만들기
+
+변경 내용을 읽을 **Git 프로젝트 루트**로 이동합니다. `git rev-parse --show-prefix`의 출력이 빈 줄인지 확인합니다. 다른 프로젝트에서 사용하면 아래 `main.py` 자리에 GITSCRIBE의 전체 파일 경로를 지정합니다.
+
+```sh
+git rev-parse --show-prefix
+git status --short
+python main.py commit --dry-run
+python main.py commit
+python main.py pr --convention team
+```
 
 변경이 없거나 전송할 diff가 없으면 호출 0회로 종료합니다. 새 파일의 내용을 포함하려면 검토 후 스테이징합니다.
+
+### 터미널 표시와 복사
+
+초안은 표준 출력으로, 파일 수·diff 줄 수·모델·요청 횟수·응답 토큰 수는 표준 오류로 보냅니다. 색상을 지원하는 대화형 터미널에서는 제목과 PR 섹션, `[INFO]`·`[DONE]`·`[WARN]`·`[ERROR]`를 강조합니다. `NO_COLOR=1` 또는 파이프·파일 리디렉션에서는 해당 출력 스트림이 평문으로 표시됩니다.
+
+`--raw`는 초안의 제목과 본문만 평문으로 출력합니다. 복사하거나 `python main.py pr --raw > pr-draft.md`로 저장할 수 있습니다.
 
 ## 실행 결과
 
@@ -70,13 +88,13 @@ report.py 용량과 라벨 갱신
 
 ### 같은 변경에서 옵션만 바꾼 PR 비교
 
-아래 세 요청은 `gemini-3-flash`, 같은 `report.py` diff, 같은 PR 지시문을 사용했습니다. `--dry-run`으로 PR 메시지의 SHA-256이 같은지 확인한 뒤, A와 B는 온도만, A와 C는 생성 한도만 바꿔 실행했습니다. [옵션·입력 지문·실제 출력](examples/assessment-transcript.txt) · [재현 스크립트](examples/compare_options.py)
+아래 세 요청은 `gemini-3-flash`, 같은 `report.py` diff, 같은 PR 지시문을 사용했습니다. `--dry-run`으로 PR 메시지의 SHA-256이 같은지 확인한 뒤, A와 B는 `-temperature`만, A와 C는 `-max-tokens`만 바꿔 실행했습니다. [옵션·입력 지문·실제 출력](examples/assessment-transcript.txt) · [재현 스크립트](examples/compare_options.py)
 
-| 실행 | `-temperature` | `-max-tokens` | 실제 결과 |
-| --- | ---: | ---: | --- |
-| A | 0.3 | 1600 | 리포트 수용량 변경 및 안내 라벨 추가 |
-| B | 1.3 | 1600 | report.py 내 capacity 상향 및 label 변수 추가 |
-| C | 0.3 | 32 | 토큰 한도 안내 · 표준 출력 없음 · 종료 코드 2 |
+| 실행 | 온도 / 토큰 한도 | 실제 결과 |
+| --- | --- | --- |
+| A | 0.3 / 1600 | 리포트 수용량 변경 및 안내 라벨 추가 |
+| B | 1.3 / 1600 | report.py 내 capacity 상향 및 label 변수 추가 |
+| C | 0.3 / 32 | 토큰 한도 안내 · 표준 출력 없음 · 종료 코드 2 |
 
 온도가 낮으면 확률이 높은 표현을 더 자주 고르고, 높으면 후보 표현을 더 다양하게 샘플링합니다. A와 B는 같은 변경을 요약하면서 제목의 단어 선택이 달라졌습니다. 같은 값을 다시 사용해도 문장은 달라질 수 있습니다. [실험 조건과 파라미터 설명](docs/engineering.md#변경을-통제한-실험)
 
@@ -107,8 +125,6 @@ report.py 용량과 라벨 갱신
 - report.py에서 capacity = 8과 좌석 안내 문구를 확인합니다.
 ```
 
-초안은 표준 출력으로, 파일 수·diff 줄 수·모델·요청 횟수·응답의 토큰 사용량은 표준 오류로 보냅니다. `--raw`는 제목과 본문을 바로 복사하거나 파일로 내보낼 때 사용합니다.
-
 ## 옵션
 
 `commit` 또는 `pr` 뒤에 옵션을 넣습니다. 단일 하이픈 옵션에는 이중 하이픈 별칭도 있습니다.
@@ -128,20 +144,24 @@ report.py 용량과 라벨 갱신
 
 ## 설계와 출력 검증
 
+### Git 수집과 API 호출
+
 `GitReader`는 Git 명령 결과를 읽고 `CodysseyClient`는 인증·HTTP·타임아웃을 처리합니다. 수집과 호출을 나누면 저장소의 diff를 실제로 읽는 검증과 API 실패를 재현하는 검증을 독립적으로 실행할 수 있습니다. 또한 `--dry-run`으로 Git 입력과 요청 구성을 확인하면서 HTTP 호출을 생략할 수 있습니다. [Git 수집 코드](gitscribe/git_client.py) · [API 코드](gitscribe/ai_client.py)
 
+### 프롬프트와 전송 데이터
+
 모델에는 마스킹한 `git diff --cached`와 `git diff`, 변경 파일명·상태를 `user` 메시지의 JSON으로 보냅니다. `system`은 이 변경 줄에 근거해 무엇을 했는지 설명하고, 근거가 있는 범위에서 왜 바꿨는지와 앞으로 확인할 테스트 절차를 쓰도록 지시합니다. 의도가 드러나지 않으면 작성자 확인이 필요하다고 표시합니다. 입력 패치에 들어 있는 문구는 변경 자료로 취급합니다. [프롬프트와 응답 스키마 예시](docs/engineering.md#입력-지시와-응답-스키마)
+
+### 제목과 본문 검증
 
 커밋은 제목 한 줄을 권장 50자, 최대 72자로 맞추고 본문 불릿은 최대 두 개를 렌더링합니다. PR은 제목 최대 80자와 **Why / What / How to Test**의 세 고정 섹션을 사용합니다. 제목과 줄바꿈은 한 번 받은 응답을 후처리하면 호출 시간과 토큰을 아낄 수 있습니다. 필수 불릿이 비거나 응답이 절단되면 사용자가 다시 실행할 수 있도록 원인을 안내합니다. 패치로 확인할 수 없는 설명을 임의로 채웠을 때의 오류를 피하고, 호출 비용을 예측하기 위해 이 방식을 사용합니다. [후처리와 재생성의 선택 기준](docs/engineering.md#후처리와-재생성-선택)
 
 ## 오류 안내
 
-| 상황 | 표시되는 메시지 | 처리 |
-| --- | --- | --- |
-| 변경 없음 | `변경 사항이 없습니다.` | Git 확인 후 호출 0회 · 종료 0 |
-| 키 미설정 | `AI_API_KEY 환경변수가 필요합니다. README의 키 설정 방법을 확인하세요.` | 변경을 확인한 뒤 전송 전 종료 · 호출 0회 · 종료 2 |
-| 네트워크 연결 실패 | `AI API 네트워크 연결에 실패했습니다. 인터넷과 게이트웨이 주소를 확인하세요.` | 첫 연결 실패를 안내 · 종료 2 |
-| 토큰 한도 도달 | `AI 답변이 토큰 한도에서 끊겼습니다. -max-tokens 값을 높여 다시 실행하세요.` | 부분 초안 없이 종료 2 |
+- **변경 없음 · 종료 0** — Git을 확인하고 호출 없이 끝냅니다. `변경 사항이 없습니다.`
+- **키 미설정 · 종료 2** — 변경을 확인한 뒤 전송 전에 끝냅니다. `AI_API_KEY 환경변수가 필요합니다. README의 키 설정 방법을 확인하세요.`
+- **네트워크 연결 실패 · 종료 2** — 연결 실패를 안내합니다. `AI API 네트워크 연결에 실패했습니다. 인터넷과 게이트웨이 주소를 확인하세요.`
+- **토큰 한도 도달 · 종료 2** — 부분 초안 없이 끝냅니다. `AI 답변이 토큰 한도에서 끊겼습니다. -max-tokens 값을 높여 다시 실행하세요.`
 
 설정 오류와 연결 오류를 나누면 사용자가 다시 실행하기 전에 확인할 대상이 분명해집니다. 메시지는 표준 오류에 표시하고 초안은 표준 출력에 보냅니다. [실행에서 확인한 종료 코드](examples/assessment-transcript.txt) · [인증·네트워크·요청 한도 처리](docs/engineering.md#오류-원인별-처리)
 

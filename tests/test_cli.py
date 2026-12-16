@@ -4,13 +4,14 @@ import contextlib
 import io
 import json
 import os
+import re
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 from urllib.error import URLError
 
-from gitscribe.cli import main
+from gitscribe.cli import main, supports_color
 from support import FAKE_KEY, git, initialize, reply, stub_api, working_dir, write
 
 
@@ -157,6 +158,38 @@ class CliTests(unittest.TestCase):
         self.assertNotIn("PR Title", raw[1])
         self.assertIn("type(scope): title", requests[1]["payload"]["messages"][0]["content"])
         self.assertNotIn("temperature", requests[0]["payload"])
+
+    def test_color_requires_a_supported_terminal(self) -> None:
+        terminal = io.StringIO()
+        with patch("gitscribe.cli.os.name", "posix"), patch("gitscribe.cli.os.environ", {"TERM": "xterm"}):
+            self.assertFalse(supports_color(terminal))
+            with patch.object(terminal, "isatty", return_value=True):
+                self.assertTrue(supports_color(terminal))
+                with patch("gitscribe.cli.os.environ", {"NO_COLOR": "1"}):
+                    self.assertFalse(supports_color(terminal))
+                with patch("gitscribe.cli.os.environ", {"TERM": "dumb"}):
+                    self.assertFalse(supports_color(terminal))
+
+    def test_terminal_styles_preserve_drafts_logs_and_raw_output(self) -> None:
+        write(self.root, "report.py", "capacity = 8\n")
+        response = (200, reply(PR))
+        with stub_api(response, response, response, response) as (url, _), patch("gitscribe.ai_client.ENDPOINT", url):
+            plain = self.run_cli("pr")
+            plain_raw = self.run_cli("pr", "--raw")
+            with patch("gitscribe.cli.supports_color", return_value=True):
+                styled = self.run_cli("pr")
+                styled_raw = self.run_cli("pr", "--raw")
+                error = self.run_cli("pr", key="")
+        ansi = re.compile(r"\x1b\[[\d;]*m")
+        self.assertEqual((plain[0], styled[0], styled_raw[0]), (0, 0, 0))
+        self.assertEqual(tuple(ansi.sub("", text) for text in styled[1:]), plain[1:])
+        self.assertIn("\x1b[1;36m── PR Title ──\x1b[0m", styled[1])
+        self.assertIn("\x1b[1m" + PR["title"] + "\x1b[0m", styled[1])
+        self.assertIn("\x1b[1;36m## How to Test\x1b[0m", styled[1])
+        self.assertIn("\x1b[1;32m[DONE]\x1b[0m", styled[2])
+        self.assertEqual(styled_raw[1], plain_raw[1])
+        self.assertEqual(error[:2], (2, ""))
+        self.assertIn("\x1b[1;31m[ERROR]\x1b[0m AI_API_KEY", error[2])
 
     def test_preview_and_wire_payload_redact_and_exclude(self) -> None:
         write(self.root, "report.py", f"password = 'sample-secret'\ncontact = 'demo@example.invalid'\n"
